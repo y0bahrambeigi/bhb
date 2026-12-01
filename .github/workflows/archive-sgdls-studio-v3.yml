@@ -1,0 +1,48 @@
+name: Archive SG-DLS Research Studio 3.0 preview
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/archive-sgdls-studio-v3.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: sgdls-studio-v3-archive
+  cancel-in-progress: false
+jobs:
+  archive:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check source and prepare isolated archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          for f in sgdls-studio/*.js; do node --check "$f"; done
+          test -f sgdls-studio/advanced.html
+          test -f sgdls-studio/CITATION.cff
+          mkdir -p "$RUNNER_TEMP/sgdls-studio-release"
+          git archive --format=zip --prefix=sgdls-studio/ --output="$RUNNER_TEMP/sgdls-studio-release/sgdls-studio-v3.0.0-preview.zip" "$GITHUB_SHA:sgdls-studio"
+          cd "$RUNNER_TEMP/sgdls-studio-release"
+          unzip -t sgdls-studio-v3.0.0-preview.zip
+          sha256sum sgdls-studio-v3.0.0-preview.zip > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+      - name: Publish immutable independent preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG=sgdls-studio-v3.0.0-preview
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Existing version; not overwriting."
+            exit 0
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null; then
+            echo "Existing tag; stop for review." >&2
+            exit 1
+          fi
+          cd "$RUNNER_TEMP/sgdls-studio-release"
+          gh release create "$TAG" sgdls-studio-v3.0.0-preview.zip SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "SG-DLS Research Studio 3.0.0 — computational preview" --prerelease --latest=false --notes "Independent web research preview. Static and modal analysis, finite differences, browser PSO/DE/FF-DLS baselines, Wilcoxon, convergence and reporting. Live methods are not the original MATLAB SG-DLS. No DOI claim or certified engineering design use. Reference dataset: sgdls-v0.1.0. See README and citation metadata in the archive."
