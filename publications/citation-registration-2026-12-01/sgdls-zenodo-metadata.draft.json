@@ -1,0 +1,28 @@
+{
+  "title": "BMPOA-FF-SG-DLS: feasibility-first dynamic-discrete steel-truss sizing",
+  "upload_type": "software",
+  "description": "Controlled research release of a feasibility-first BMPOA extension with family-balanced p-norm aggregation, analytical static/modal sensitivities, and sensitivity-guided discrete local search requiring exact structural re-evaluation. Reference study: 72-bar and 120-bar trusses, three methods, five paired seeds, 30 runs, each with 35,070 evaluator calls. All 30 final designs remained feasible upon structural re-evaluation. The results do not establish statistical superiority; equal evaluator budgets do not imply equal runtime. The historical convergence histories are unavailable; supplemental diagnostic replays are distinct. Code MIT; documentation and figures CC BY 4.0. Release commit b1a0e507c096fbb380e603c97b29cd9beebc717f.",
+  "creators": [
+    {
+      "name": "Bahrambeigi, Yousef",
+      "orcid": "0000-0002-3421-8679"
+    }
+  ],
+  "version": "0.1.0",
+  "publication_date": "2026-10-24",
+  "access_right": "open",
+  "keywords": [
+    "structural optimization",
+    "steel truss",
+    "discrete sizing",
+    "analytical sensitivity",
+    "reproducible research"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/y0bahrambeigi/bhb/releases/tag/sgdls-v0.1.0",
+      "relation": "isIdenticalTo",
+      "scheme": "url"
+    }
+  ]
+}
