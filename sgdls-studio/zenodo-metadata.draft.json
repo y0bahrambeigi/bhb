@@ -1,0 +1,26 @@
+{
+  "title": "SG-DLS Research Studio: Interactive Structural Computing Laboratory",
+  "upload_type": "software",
+  "version": "3.0.0-preview",
+  "creators": [
+    {
+      "name": "Bahrambeigi, Yousef"
+    }
+  ],
+  "description": "Independent browser research preview for 72- and 120-member steel trusses: static and modal analysis, normalized mode shape animation, finite-difference sensitivities, live PSO/DE/FF-DLS baselines, paired Wilcoxon analysis and report exports. Not a replication of MATLAB SG-DLS and not certified for design. Confirm author, license, archive and duplicate-record search before depositing.",
+  "access_right": "open",
+  "license": "mit",
+  "keywords": [
+    "structural optimization",
+    "modal analysis",
+    "finite elements",
+    "research software"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/y0bahrambeigi/bhb/releases/tag/sgdls-v0.1.0",
+      "relation": "isDerivedFrom",
+      "scheme": "url"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "Cite the Studio version used; cite the original SG-DLS v0.1.0 release separately for archived experiment data."
+title: "SG-DLS Research Studio: Interactive Structural Computing Laboratory"
+type: software
+authors:
+  - family-names: "Bahrambeigi"
+    given-names: "Yousef"
+version: "3.0.0-preview"
+repository-code: "https://github.com/y0bahrambeigi/bhb/tree/main/sgdls-studio"
+url: "https://y0bahrambeigi.github.io/bhb/sgdls-studio/advanced.html"
+license: MIT
+keywords:
+  - finite element analysis
+  - modal analysis
+  - structural optimization
+  - steel trusses
+  - reproducible research
