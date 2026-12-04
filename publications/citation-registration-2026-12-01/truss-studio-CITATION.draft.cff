@@ -1,0 +1,18 @@
+# BMPOA Truss Studio — candidate citation metadata (not a published release)
+# Confirm author, license, version, frozen commit and release date before installing as CITATION.cff.
+cff-version: 1.2.0
+message: "Development snapshot only. Cite the exact source revision; a DOI and frozen release are not yet verified."
+title: "BMPOA Truss Studio"
+type: software
+authors:
+  - family-names: "Bahrambeigi"
+    given-names: "Yousef"
+    orcid: "https://orcid.org/0000-0002-3421-8679"
+repository-code: "https://github.com/y0bahrambeigi/bhb/tree/main/bmpoa-truss-studio"
+url: "https://y0bahrambeigi.github.io/bhb/bmpoa-truss-studio/"
+keywords:
+  - steel truss
+  - structural optimization
+  - three-dimensional visualization
+  - axial forces
+  - reproducible research
