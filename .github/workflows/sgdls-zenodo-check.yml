@@ -1,0 +1,43 @@
+name: SG-DLS Zenodo read-only check
+on:
+  push:
+    branches: ['research/citation-registration-2026-12-01']
+    paths: ['.github/workflows/sgdls-zenodo-check.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Check existing Zenodo access without logging records
+        env:
+          TOKEN: ${{ secrets.ZENODO_TOKEN }}
+        run: |
+          set -eu
+          if [ -z "$TOKEN" ]; then
+            echo "::warning::ZENODO_TOKEN unavailable to this run"
+          else
+            code=$(curl -sS --max-time 30 -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $TOKEN" 'https://zenodo.org/api/deposit/depositions?size=1' || echo unavailable)
+            echo "Zenodo authenticated listing HTTP $code"
+          fi
+      - name: Verify release identity and archive without executing its contents
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=sgdls-v0.1.0
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq .sha)" = b1a0e507c096fbb380e603c97b29cd9beebc717f
+          zip=sgdls-v0.1.0-reproducibility.zip
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" -p "$zip" -p SHA256SUMS.txt -p RELEASE_MANIFEST.json
+          echo "1ce30afbe80c8d77251366b57f7c270ecd920771ce8b6b3476a4c1f91423c7ba  $zip" | sha256sum -c -
+          unzip -tqq "$zip"
+          python - <<'PY'
+          import json, pathlib, hashlib
+          json.loads(pathlib.Path("RELEASE_MANIFEST.json").read_text())
+          rows = [s.split(maxsplit=1) for s in pathlib.Path("SHA256SUMS.txt").read_text().splitlines() if s.strip()]
+          p = pathlib.Path("sgdls-v0.1.0-reproducibility.zip")
+          assert [h for h,n in rows if n.lstrip("*").removeprefix("./")==p.name] == [hashlib.sha256(p.read_bytes()).hexdigest()]
+          print("Release commit, ZIP digest and integrity confirmed")
+          PY
