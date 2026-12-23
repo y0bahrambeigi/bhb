@@ -61,7 +61,8 @@ The finite-step modal prediction is not a feasibility guarantee. In a diagnostic
 - Validation workflow: https://github.com/y0bahrambeigi/bhb/actions/runs/40136478577
 - Frozen release archive: sgdls-v0.1.0-reproducibility.zip with SHA256SUMS.txt
 - Code license: MIT; SG-DLS publication documents and figures: CC BY 4.0.
-- DOI: not independently verified or issued in this workflow; cite the existing release URL pending archival confirmation.
+- Software DOI remains unverified. Cite the tagged software release pending confirmation.
+- Related preprint reported in the registration audit: https://doi.org/10.5281/zenodo.24694523. Compare the archived PDF with this draft before submission. The identifier belongs to the preprint.
 
 From the released Dissertation-Truss-Optimization directory, the documented validation commands are:
 
