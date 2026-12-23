@@ -57,6 +57,7 @@ jobs:
           print('SGDLS review: account match counts',counts,flush=True)
           r=get('records/24694523')
           m=r['metadata']
+          print('Scholar public metadata',json.dumps([m.get('title'),[a.get('name') for a in m['creators']],m.get('publication_date'),m.get('resource_type'),m.get('doi'),m.get('version')]),flush=True)
           print('SGDLS review: preprint DOI and author match',m.get('doi')=='10.5281/zenodo.24694523' and 'bahrambeigi' in json.dumps(m['creators']).lower().replace(' ',''),flush=True)
           q='resource_type.type:software AND ("SG-DLS" OR "sgdls-v0.1.0" OR "feasibility-first dynamic-discrete steel-truss sizing")'
           hits=get('records?'+p.urlencode({'q':q,'size':10}))['hits']
