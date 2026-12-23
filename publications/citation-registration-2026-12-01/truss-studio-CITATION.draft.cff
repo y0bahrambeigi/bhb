@@ -7,7 +7,7 @@ type: software
 authors:
   - family-names: "Bahrambeigi"
     given-names: "Yousef"
-    orcid: "https://orcid.org/0000-0002-3421-8679"
+    # Candidate ORCID pending confirmation for this project: https://orcid.org/0000-0002-3421-8679
 repository-code: "https://github.com/y0bahrambeigi/bhb/tree/main/bmpoa-truss-studio"
 url: "https://y0bahrambeigi.github.io/bhb/bmpoa-truss-studio/"
 keywords:
