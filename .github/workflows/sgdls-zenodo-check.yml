@@ -2,12 +2,15 @@ name: SG-DLS Zenodo read-only check
 on:
   push:
     branches: ['research/citation-registration-2026-12-01']
+  pull_request:
+    branches: [main]
     paths: ['.github/workflows/sgdls-zenodo-check.yml']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  check:
+  access:
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/research/citation-registration-2026-12-01' || github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -17,11 +20,21 @@ jobs:
         run: |
           set -eu
           if [ -z "$TOKEN" ]; then
-            echo "::warning::ZENODO_TOKEN unavailable to this run"
+            echo "::error::ZENODO_TOKEN unavailable to this run"
+            exit 1
           else
-            code=$(curl -sS --max-time 30 -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $TOKEN" 'https://zenodo.org/api/deposit/depositions?size=1' || echo unavailable)
+            trap 'rm -f "$RUNNER_TEMP/zenodo-check.json"' EXIT
+            code=$(curl -sS --max-time 30 -o "$RUNNER_TEMP/zenodo-check.json" -w '%{http_code}' -H "Authorization: Bearer $TOKEN" 'https://zenodo.org/api/deposit/depositions?size=1' || echo unavailable)
             echo "Zenodo authenticated listing HTTP $code"
+            test "$code" = 200
+            jq -e 'type == "array"' "$RUNNER_TEMP/zenodo-check.json" >/dev/null
+            echo "Listing succeeded. Publication permission remains untested." >> "$GITHUB_STEP_SUMMARY"
           fi
+  archive:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
       - name: Verify release identity and archive without executing its contents
         env:
           GH_TOKEN: ${{ github.token }}
