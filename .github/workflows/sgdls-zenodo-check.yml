@@ -1,7 +1,5 @@
 name: SG-DLS Zenodo read-only check
 on:
-  push:
-    branches: ['research/citation-registration-2026-12-01']
   pull_request:
     branches: [main]
     paths: ['.github/workflows/sgdls-zenodo-check.yml']
@@ -10,7 +8,11 @@ permissions:
   contents: read
 jobs:
   access:
-    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/research/citation-registration-2026-12-01' || github.ref == 'refs/heads/main')
+    if: >-
+      (github.event_name == 'pull_request' && github.event.pull_request.number == 86 &&
+       github.event.pull_request.head.repo.full_name == 'y0bahrambeigi/bhb' &&
+       github.head_ref == 'research/citation-registration-2026-12-01') ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -31,7 +33,6 @@ jobs:
             echo "Listing succeeded. Publication permission remains untested." >> "$GITHUB_STEP_SUMMARY"
           fi
   archive:
-    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
