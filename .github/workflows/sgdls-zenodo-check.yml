@@ -32,6 +32,36 @@ jobs:
             jq -e 'type == "array"' "$RUNNER_TEMP/zenodo-check.json" >/dev/null
             echo "Listing succeeded. Publication permission remains untested." >> "$GITHUB_STEP_SUMMARY"
           fi
+          python - <<'PY'
+          import os, json, re, urllib.request as u, urllib.parse as p
+          class NoRedirect(u.HTTPRedirectHandler):
+              def redirect_request(self,*args): return None
+          def get(path, private=False):
+              req=u.Request('https://zenodo.org/api/'+path)
+              if private: req.add_header('Authorization','Bearer '+os.environ['TOKEN'])
+              with u.build_opener(NoRedirect).open(req,timeout=35) as res: return json.load(res)
+          def match(m):
+              s=json.dumps(m).lower()
+              return bool(re.search(r'sg[-_ ]?dls|b1a0e507|sensitivity.guided discrete',s))
+          counts={'draft':0,'software':0,'other':0}
+          for i in range(1,101):
+              rows=get(f'deposit/depositions?size=50&page={i}',True)
+              assert isinstance(rows,list)
+              for r in rows:
+                  m=r['metadata']
+                  if match(m):
+                      k='draft' if not r.get('submitted') else ('software' if m.get('upload_type')=='software' else 'other')
+                      counts[k]+=1
+              if len(rows)<50: break
+          else: raise RuntimeError('Incomplete listing')
+          print('SGDLS review: account match counts',counts,flush=True)
+          r=get('records/24694523')
+          m=r['metadata']
+          print('SGDLS review: preprint DOI and author match',m.get('doi')=='10.5281/zenodo.24694523' and 'bahrambeigi' in json.dumps(m['creators']).lower().replace(' ',''),flush=True)
+          q='resource_type.type:software AND ("SG-DLS" OR "sgdls-v0.1.0" OR "feasibility-first dynamic-discrete steel-truss sizing")'
+          hits=get('records?'+p.urlencode({'q':q,'size':10}))['hits']
+          print('SGDLS review: public software matches',hits['total'])
+          PY
   archive:
     runs-on: ubuntu-latest
     timeout-minutes: 8
