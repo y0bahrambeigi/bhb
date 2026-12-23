@@ -1,0 +1,17 @@
+PASS  FFT and DC removal
+PASS  flat-line rejected
+PASS  NaN rejected
+PASS  calibration slope
+PASS  simulated stiffness ratio 1.0
+PASS  simulated stiffness ratio 0.96
+PASS  simulated stiffness ratio 0.92
+PASS  simulated stiffness ratio 0.85
+PASS  single spike unconfirmed
+PASS  third qualifying window confirms lowest
+PASS  invalid window resets persistence
+PASS  temperature extrapolation blocked
+PASS  high baseline scatter blocked
+PASS  CSV import exact window
+PASS  CSV export
+PASS  incomplete window rejected
+ALL 16 ENGINE TESTS PASSED (JVM, synthetic data)
