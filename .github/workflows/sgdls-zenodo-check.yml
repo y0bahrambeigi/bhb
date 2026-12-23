@@ -61,6 +61,19 @@ jobs:
           q='resource_type.type:software AND ("SG-DLS" OR "sgdls-v0.1.0" OR "feasibility-first dynamic-discrete steel-truss sizing")'
           hits=get('records?'+p.urlencode({'q':q,'size':10}))['hits']
           print('SGDLS review: public software matches',hits['total'])
+          for item in hits['hits']:
+              m=item['metadata']
+              if not match(m): continue
+              doi=m.get('doi',item.get('doi',''))
+              if not re.fullmatch(r'10\.5281/zenodo\.\d+',doi): continue
+              title=m.get('title','')
+              version=m.get('version','')
+              print('SGDLS public:',doi,ascii(title)[:165],ascii(version)[:24], 'author', 'bahrambeigi' in json.dumps(m['creators']).lower().replace(' ',''))
+              for f in item.get('files',[]):
+                  if f['key']=='sgdls-v0.1.0-reproducibility.zip':
+                      import hashlib
+                      with u.build_opener(NoRedirect).open('https://zenodo.org/api/records/'+str(int(item['id']))+'/files/sgdls-v0.1.0-reproducibility.zip/content',timeout=60) as stream:
+                          print('SGDLS public: ZIP digest match',hashlib.file_digest(stream,'sha256').hexdigest()=='1ce30afbe80c8d77251366b57f7c270ecd920771ce8b6b3476a4c1f91423c7ba')
           PY
   archive:
     runs-on: ubuntu-latest
