@@ -1,0 +1,28 @@
+const symbols={
+home:'M3 4a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v6H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+task:'M9 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7q0-2-2-2h-3 M9 3h6v4H9z M8.5 14l2.4 2.4L16 11',
+date:'M4 5h16q1 0 1 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 1-2M3 10h18M8 3v4m8-4v4M8 14h.3m3.7 0h.3m3.7 0h.3M8 17.5h.3m3.7 0h.3',
+file:'M3 6q0-2 2-2h5l2 3h7q2 0 2 2v9q0 2-2 2H5q-2 0-2-2z M3 10h18',
+note:'M5 3h14q2 0 2 2v10l-6 6H5q-2 0-2-2V5q0-2 2-2 M15 21v-6h6M8 8h8m-8 4h5',
+result:'M3 3v16a2 2 0 0 0 2 2h16M8 16v-6m5 6V4m5 12V8',
+release:'M6 9v6m0 0a3 3 0 1 0 .1 0M6 3a3 3 0 1 0 .1 0M18 3a3 3 0 1 0 .1 0M18 9q0 8-9 9',
+search:'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5',
+plus:'M5 12h14M12 5v14',export:'M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4',
+filter:'M3 7h3m4 0h11M3 17h11m4 0h3M6 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0M14 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+list:'M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1',
+more:'M5 12a.8.8 0 1 0 .1 0M12 12a.8.8 0 1 0 .1 0M19 12a.8.8 0 1 0 .1 0',
+flag:'M5 21V4q4-3 8 0t7 0v10q-3 3-7 0t-8 0',clock:'M21 12a9 9 0 1 0-18 0 9 9 0 1 0 18 0 M12 7v5l3 2',
+lock:'M6 10h12q2 0 2 2v7q0 2-2 2H6q-2 0-2-2v-7q0-2 2-2M8 10V7a4 4 0 0 1 8 0v3M12 14v3',
+question:'M22 12a10 10 0 1 0-20 0 10 10 0 1 0 20 0M9 9a3 3 0 1 1 5 2q-2 1-2 3M12 17h.1',
+edit:'M4 16 16 4q2-2 4 0t0 4L8 20l-5 1zM14 6l4 4',
+x:'M6 6l12 12M6 18 18 6',check:'M4 12l5 5L20 6',
+link:'M9 14l6-6 M8 10l-3 3a4.3 4.3 0 0 0 6 6l3-3M10 8l3-3a4.3 4.3 0 0 1 6 6l-3 3',
+menu:'M3 6h18M3 12h18M3 18h18',moon:'M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11Z',
+sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
+pie:'M10 3a9 9 0 1 0 11 11H10ZM14 2v8h8q-1-7-8-8',
+folder:'M3 6h6l2 3h10v11H3Z M9 14h6m-3-3v6',
+doc:'M6 2h8l5 5v15H5V2zM14 2v6h5M9 12h6m-6 4h6',
+trash:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',
+panel:'M4 4h16q1 0 1 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 1-2M14 4v16'}
+export const icon=(name,size=20)=>'<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="'+symbols[name]+'"/></svg>'
+export const logo='<svg width="38" height="40" viewBox="0 0 38 40" fill="none"><path fill="#224FD8" d="M1 22l18 10 18-10v7L19 39 1 29z"/><path fill="#4B83FF" d="M1 12l18 10 18-10v7L19 29 1 19z"/><path fill="#255FF6" d="M1 9.5 19 0l18 9.5L19 19z"/><path fill="#8BB6FF" d="M19 0v19l18-9.5z"/></svg>'
