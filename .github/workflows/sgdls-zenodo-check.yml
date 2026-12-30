@@ -1,0 +1,101 @@
+name: SG-DLS Zenodo read-only check
+on:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/sgdls-zenodo-check.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  access:
+    if: >-
+      (github.event_name == 'pull_request' && github.event.pull_request.number == 86 &&
+       github.event.pull_request.head.repo.full_name == 'y0bahrambeigi/bhb' &&
+       github.head_ref == 'research/citation-registration-2026-12-01') ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Check existing Zenodo access without logging records
+        env:
+          TOKEN: ${{ secrets.ZENODO_TOKEN }}
+        run: |
+          set -eu
+          if [ -z "$TOKEN" ]; then
+            echo "::error::ZENODO_TOKEN unavailable to this run"
+            exit 1
+          else
+            trap 'rm -f "$RUNNER_TEMP/zenodo-check.json"' EXIT
+            code=$(curl -sS --max-time 30 -o "$RUNNER_TEMP/zenodo-check.json" -w '%{http_code}' -H "Authorization: Bearer $TOKEN" 'https://zenodo.org/api/deposit/depositions?size=1' || echo unavailable)
+            echo "Zenodo authenticated listing HTTP $code"
+            test "$code" = 200
+            jq -e 'type == "array"' "$RUNNER_TEMP/zenodo-check.json" >/dev/null
+            echo "Listing succeeded. Publication permission remains untested." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          python - <<'PY'
+          import os, json, re, urllib.request as u, urllib.parse as p
+          class NoRedirect(u.HTTPRedirectHandler):
+              def redirect_request(self,*args): return None
+          def get(path, private=False):
+              req=u.Request('https://zenodo.org/api/'+path)
+              if private: req.add_header('Authorization','Bearer '+os.environ['TOKEN'])
+              with u.build_opener(NoRedirect).open(req,timeout=35) as res: return json.load(res)
+          def match(m):
+              s=json.dumps(m).lower()
+              return bool(re.search(r'sg[-_ ]?dls|b1a0e507|sensitivity.guided discrete',s))
+          counts={'draft':0,'software':0,'other':0}
+          for i in range(1,101):
+              rows=get(f'deposit/depositions?size=50&page={i}',True)
+              assert isinstance(rows,list)
+              for r in rows:
+                  m=r['metadata']
+                  if match(m):
+                      k='draft' if not r.get('submitted') else ('software' if m.get('upload_type')=='software' else 'other')
+                      counts[k]+=1
+              if len(rows)<50: break
+          else: raise RuntimeError('Incomplete listing')
+          print('SGDLS review: account match counts',counts,flush=True)
+          r=get('records/24694523')
+          m=r['metadata']
+          print('Scholar public metadata',json.dumps([m.get('title'),[a.get('name') for a in m['creators']],m.get('publication_date'),m.get('resource_type'),m.get('doi'),m.get('version')]),flush=True)
+          print('SGDLS review: preprint DOI and author match',m.get('doi')=='10.5281/zenodo.24694523' and 'bahrambeigi' in json.dumps(m['creators']).lower().replace(' ',''),flush=True)
+          q='resource_type.type:software AND ("SG-DLS" OR "sgdls-v0.1.0" OR "feasibility-first dynamic-discrete steel-truss sizing")'
+          hits=get('records?'+p.urlencode({'q':q,'size':10}))['hits']
+          print('SGDLS review: public software matches',hits['total'])
+          for item in hits['hits']:
+              m=item['metadata']
+              if not match(m): continue
+              doi=m.get('doi',item.get('doi',''))
+              if not re.fullmatch(r'10\.5281/zenodo\.\d+',doi): continue
+              title=m.get('title','')
+              version=m.get('version','')
+              print('SGDLS public:',doi,ascii(title)[:165],ascii(version)[:24], 'author', 'bahrambeigi' in json.dumps(m['creators']).lower().replace(' ',''))
+              for f in item.get('files',[]):
+                  if f['key']=='sgdls-v0.1.0-reproducibility.zip':
+                      import hashlib
+                      with u.build_opener(NoRedirect).open('https://zenodo.org/api/records/'+str(int(item['id']))+'/files/sgdls-v0.1.0-reproducibility.zip/content',timeout=60) as stream:
+                          print('SGDLS public: ZIP digest match',hashlib.file_digest(stream,'sha256').hexdigest()=='1ce30afbe80c8d77251366b57f7c270ecd920771ce8b6b3476a4c1f91423c7ba')
+          PY
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Verify release identity and archive without executing its contents
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=sgdls-v0.1.0
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq .sha)" = b1a0e507c096fbb380e603c97b29cd9beebc717f
+          zip=sgdls-v0.1.0-reproducibility.zip
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" -p "$zip" -p SHA256SUMS.txt -p RELEASE_MANIFEST.json
+          echo "1ce30afbe80c8d77251366b57f7c270ecd920771ce8b6b3476a4c1f91423c7ba  $zip" | sha256sum -c -
+          unzip -tqq "$zip"
+          python - <<'PY'
+          import json, pathlib, hashlib
+          json.loads(pathlib.Path("RELEASE_MANIFEST.json").read_text())
+          rows = [s.split(maxsplit=1) for s in pathlib.Path("SHA256SUMS.txt").read_text().splitlines() if s.strip()]
+          p = pathlib.Path("sgdls-v0.1.0-reproducibility.zip")
+          assert [h for h,n in rows if n.lstrip("*").removeprefix("./")==p.name] == [hashlib.sha256(p.read_bytes()).hexdigest()]
+          print("Release commit, ZIP digest and integrity confirmed")
+          PY
