@@ -4,6 +4,12 @@
 
 [رزومهٔ دانشگاهی و حرفه‌ای یوسف بهرام‌بیگی](https://y0bahrambeigi.github.io/bhb/resume/)
 
+### سابان | تطبیق نقشه‌ها و گزارش
+
+[اجرای آنلاین سابان](https://y0bahrambeigi.github.io/bhb/saban-check/) · [دریافت فایل آفلاین](https://github.com/y0bahrambeigi/bhb/raw/refs/heads/main/saban-check/index.html)
+
+برای استفاده بدون اینترنت، در صفحه برنامه «دانلود نسخه آفلاین» را بزنید و فایل HTML را در مرورگر باز کنید. نمونه فرضی است. نقشه‌ها در مرورگر پردازش می‌شوند. پیش از خروج، پرونده را با «ذخیره JSON» روی دستگاه خود نگه دارید.
+
 <br>
 
 [![Software DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21960225.svg)](https://doi.org/10.5281/zenodo.21960225)
